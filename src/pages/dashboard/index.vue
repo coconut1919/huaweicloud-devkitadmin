@@ -154,7 +154,7 @@
             />
           </div>
           <div class="chart-row two">
-            <ChartCard title="Agent 接入数量Top15（按种类分布）" desc="按Agent名称合并统计（不区分平台，屏蔽test开头，仅展示Top15）" :option="agentDistOpt" :height="320" />
+            <ChartCard title="Agent 接入数量Top15（按种类分布）" desc="CodeArts Web / CodeArts Work 单独统计；按 Agent 名称合并，屏蔽 test 开头，仅展示 Top15；各 Agent 为去重身份数之和" :option="agentDistOpt" :height="320" />
             <ChartCard title="devkit 客户端版本分布（Top20）" desc="按用户使用的客户端版本（plugin_version）去重用户统计" :option="versionDistOpt" :height="320" />
             <ChartCard title="下载渠道占比" desc="GitHub vs npm 下载量占比分布" :option="downloadPieOpt" :height="320" />
           </div>
@@ -805,10 +805,17 @@ const guestSessionOpt = computed(() =>
     ? buildGuestSessionOption(store.dauTrend)
     : getEmptyChartOption()
 )
+
+const displayAgentName = (name: string) => {
+  if (name === 'codearts-web') return 'CodeArts Web'
+  if (name === 'codearts-work') return 'CodeArts Work'
+  return name
+}
 const agentDistOpt = computed(() => {
   const agents = store.agentDistribution
     .filter(a => !a.name.toLowerCase().startsWith('test'))
     .slice(0, 15)
+    .map(a => ({ ...a, name: displayAgentName(a.name) }))
   return agents.length
     ? buildAgentDistributionOption(agents)
     : getEmptyChartOption()
